@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numerical Methods Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<canvas id="confetti-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:99998"></canvas>
+<style>
+:root {
+  --bg: #06060f; --bg2: #0a0a1a; --bg3: #0e0e22;
+  --glass-border: rgba(0,240,255,0.1); --text: #e0e0f0; --text-dim: #666688;
+  --cyan: #00f0ff; --cyan-dim: #00d4e6; --magenta: #ff00e5; --magenta-dim: #c026d3;
+  --green: #00ff88; --green-dim: #059669; --gold: #ffd700; --red: #ff4466; --radius: 12px;
+}
+[data-theme="light"] {
+  --bg: #f0f2f8; --bg2: #e8eaf0; --bg3: #dde0e8; --glass-border: rgba(0,0,0,0.1);
+  --text: #1a1a2e; --text-dim: #6b7280; --cyan: #0891b2; --magenta: #c026d3;
+  --green: #059669; --gold: #d97706; --red: #dc2626;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.particle{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--cyan);opacity:0;animation:pf 6s infinite}
+@keyframes pf{0%,100%{opacity:0;transform:translateY(0)}50%{opacity:.5;transform:translateY(-30px)}}
+.glass-card{background:linear-gradient(135deg,rgba(10,10,30,.8),rgba(15,15,40,.6));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden;transition:background .3s,border-color .3s,box-shadow .3s}
+[data-theme="light"] .glass-card{background:rgba(255,255,255,.85)}
+.glow-cyan{box-shadow:0 0 20px rgba(0,240,255,.08),inset 0 1px 0 rgba(0,240,255,.1)}
+.glow-magenta{box-shadow:0 0 20px rgba(255,0,229,.08),inset 0 1px 0 rgba(255,0,229,.1)}
+.glow-green{box-shadow:0 0 20px rgba(0,255,136,.08),inset 0 1px 0 rgba(0,255,136,.1)}
+header{position:sticky;top:0;z-index:100;background:rgba(6,6,15,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--glass-border);padding:12px 16px;transition:background .3s}
+[data-theme="light"] header{background:rgba(240,242,248,.9)}
+.header-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.logo-area{display:flex;align-items:center;gap:12px}
+.logo-btn{width:36px;height:36px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(135deg,#00d4e6,#c026d3,#059669);display:flex;align-items:center;justify-content:center;transition:box-shadow .2s,transform .2s}
+.logo-btn:hover{box-shadow:0 0 12px rgba(0,240,255,.3)}.logo-btn:active{transform:scale(.92)}
+.logo-btn svg{width:20px;height:20px;fill:none;stroke:white;stroke-width:1.5}
+.logo-title{font-size:18px;font-weight:700;color:var(--cyan)}
+.logo-sub{font-size:11px;color:var(--text-dim)}
+.theme-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--glass-border);cursor:pointer;background:0 0;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.theme-btn:hover{background:var(--bg3)}
+.theme-btn svg{width:18px;height:18px;fill:none;stroke:var(--text);stroke-width:2}
+.tabs-container{max-width:1100px;margin:24px auto;padding:0 16px;position:relative;z-index:10}
+.tabs-list{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg2);border:1px solid var(--glass-border);border-radius:12px;padding:4px;margin-bottom:24px}
+.tab-btn{padding:10px 8px;border:none;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-dim);background:0 0;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.tab-btn:hover{background:var(--bg3)}
+.tab-btn.active-cyan{background:rgba(0,240,255,.12);color:var(--cyan);box-shadow:0 0 15px rgba(0,240,255,.1)}
+.tab-btn.active-magenta{background:rgba(255,0,229,.12);color:var(--magenta);box-shadow:0 0 15px rgba(255,0,229,.1)}
+.tab-btn.active-green{background:rgba(0,255,136,.12);color:var(--green);box-shadow:0 0 15px rgba(0,255,136,.1)}
+.tab-btn svg{width:16px;height:16px;flex-shrink:0}
+.tab-content{display:none;animation:fadeIn .3s ease}.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:30px 0 20px}
+.hero-icon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;margin-bottom:12px}
+.hero-icon.cyan{background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.2)}
+.hero-icon.magenta{background:rgba(255,0,229,.1);border:1px solid rgba(255,0,229,.2)}
+.hero-icon.green{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.2)}
+.hero-icon svg{width:32px;height:32px}
+.hero h2{font-size:28px;font-weight:800;margin-bottom:8px}
+.hero h2.cyan{color:var(--cyan);text-shadow:0 0 20px rgba(0,240,255,.3)}
+.hero h2.magenta{color:var(--magenta);text-shadow:0 0 20px rgba(255,0,229,.3)}
+.hero h2.green{color:var(--green);text-shadow:0 0 20px rgba(0,255,136,.3)}
+.hero p{color:var(--text-dim);font-size:14px;max-width:600px;margin:0 auto}
+.badges{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.badge{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid;display:inline-flex;align-items:center;gap:4px}
+.badge.cyan{color:var(--cyan);border-color:rgba(0,240,255,.2);background:rgba(0,240,255,.08)}
+.badge.magenta{color:var(--magenta);border-color:rgba(255,0,229,.2);background:rgba(255,0,229,.08)}
+.badge.green{color:var(--green);border-color:rgba(0,255,136,.2);background:rgba(0,255,136,.08)}
+.section-title{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.section-title.cyan{color:var(--cyan)}.section-title.magenta{color:var(--magenta)}.section-title.green{color:var(--green)}
+.section-title svg{width:20px;height:20px;stroke-width:2}
+.section-title.cyan svg{stroke:var(--cyan)}.section-title.magenta svg{stroke:var(--magenta)}.section-title.green svg{stroke:var(--green)}
+.formula-box{background:var(--bg2);border:1px solid var(--glass-border);border-radius:8px;padding:12px 16px;margin-bottom:10px;font-family:'Courier New',monospace;font-size:14px}
+.formula-box.cyan{color:var(--cyan);border-color:rgba(0,240,255,.15)}
+.formula-box.magenta{color:var(--magenta);border-color:rgba(255,0,229,.15)}
+.formula-box.green{color:var(--green);border-color:rgba(0,255,136,.15)}
+label{font-size:13px;color:var(--text-dim);display:block;margin-bottom:6px;font-weight:500}
+input[type="number"],input[type="text"]{width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--glass-border);background:var(--bg2);color:var(--text);font-family:'Courier New',monospace;font-size:13px;transition:border-color .2s}
+input:focus{outline:none;border-color:var(--cyan)}
+.matrix-input{width:100%;padding:6px 8px;border-radius:6px;border:1px solid var(--glass-border);background:var(--bg2);color:var(--text);font-family:'Courier New',monospace;font-size:12px;text-align:center;transition:border-color .2s}
+.matrix-input:focus{outline:none;border-color:var(--cyan)}
+.btn{padding:8px 18px;border-radius:8px;border:1px solid var(--glass-border);cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .2s;background:var(--bg2);color:var(--text)}
+.btn:hover{background:var(--bg3)}.btn:active{transform:scale(.96)}.btn-sm{padding:5px 12px;font-size:11px}
+.btn-cyan{color:var(--cyan);border-color:rgba(0,240,255,.3);background:rgba(0,240,255,.1)}
+.btn-cyan:hover{background:rgba(0,240,255,.2);box-shadow:0 0 15px rgba(0,240,255,.15)}
+.btn-magenta{color:var(--magenta);border-color:rgba(255,0,229,.3);background:rgba(255,0,229,.1)}
+.btn-magenta:hover{background:rgba(255,0,229,.2);box-shadow:0 0 15px rgba(255,0,229,.15)}
+.btn-green{color:var(--green);border-color:rgba(0,255,136,.3);background:rgba(0,255,136,.1)}
+.btn-green:hover{background:rgba(0,255,136,.2);box-shadow:0 0 15px rgba(0,255,136,.15)}
+.btn-clear{color:var(--red);border-color:rgba(255,68,102,.2)}.btn-clear:hover{background:rgba(255,68,102,.1)}
+.size-selector{display:flex;gap:4px;flex-wrap:wrap}
+.size-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--glass-border);background:var(--bg2);color:var(--text-dim);cursor:pointer;font-size:13px;font-family:'Courier New',monospace;font-weight:600;transition:all .2s}
+.size-btn:hover{background:var(--bg3)}
+.size-btn.active{background:rgba(0,240,255,.15);color:var(--cyan);border-color:rgba(0,240,255,.3)}
+.matrix-wrapper{display:flex;align-items:stretch;overflow-x:auto;padding:8px 0}
+.bracket-l,.bracket-r{width:6px;flex-shrink:0;border:2px solid rgba(0,240,255,.4);border-radius:2px;min-height:40px}
+.bracket-l{border-right:none;border-radius:4px 0 0 4px}.bracket-r{border-left:none;border-radius:0 4px 4px 0}
+.matrix-grid{display:grid;gap:4px;padding:0 8px}
+.divider-col{border-left:2px solid rgba(0,240,255,.3);padding-left:4px}
+.result-value{font-size:24px;font-weight:800;font-family:'Courier New',monospace}
+.result-value.cyan{color:var(--cyan);text-shadow:0 0 15px rgba(0,240,255,.3)}
+.result-value.magenta{color:var(--magenta);text-shadow:0 0 15px rgba(255,0,229,.3)}
+.result-value.green{color:var(--green);text-shadow:0 0 15px rgba(0,255,136,.3)}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
+.info-card{background:var(--bg2);border:1px solid var(--glass-border);border-radius:8px;padding:12px;transition:border-color .3s}
+.info-card .info-label{font-size:11px;color:var(--text-dim);margin-bottom:4px}
+.info-card .info-value{font-size:14px;font-weight:700;font-family:'Courier New',monospace;color:var(--cyan)}
+.info-card .info-sub{font-size:11px;color:var(--text-dim);margin-top:2px}
+.data-table{width:100%;border-collapse:collapse;font-family:'Courier New',monospace;font-size:12px}
+.data-table th{padding:8px 10px;text-align:left;font-weight:700;font-size:11px;border-bottom:1px solid var(--glass-border);color:var(--cyan)}
+.data-table td{padding:6px 10px;border-bottom:1px solid var(--glass-border)}
+.data-table tr:hover{background:var(--bg3)}
+.accordion-item{border:1px solid var(--glass-border);border-radius:8px;margin-bottom:6px;overflow:hidden}
+.accordion-trigger{width:100%;padding:10px 14px;border:none;background:var(--bg2);color:var(--text);cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;text-align:left;transition:background .2s}
+.accordion-trigger:hover{background:var(--bg3)}
+.acc-badge{font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid;flex-shrink:0}
+.acc-badge.cyan{color:var(--cyan);border-color:rgba(0,240,255,.3)}.acc-badge.green{color:var(--green);border-color:rgba(0,255,136,.3)}
+.accordion-body{display:none;padding:12px 14px;border-top:1px solid var(--glass-border)}
+.accordion-item.open .accordion-body{display:block}
+.accordion-item.open .acc-arrow{transform:rotate(180deg)}
+.acc-arrow{transition:transform .2s;margin-left:auto}
+.chart-container{background:var(--bg2);border:1px solid var(--glass-border);border-radius:8px;padding:16px;height:350px;position:relative}
+.verify-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;margin-bottom:6px;font-family:'Courier New',monospace;font-size:13px}
+.verify-row.ok{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2)}
+.verify-row.err{background:rgba(255,68,102,.05);border:1px solid rgba(255,68,102,.2)}
+.error-box{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;margin-top:12px;background:rgba(255,68,102,.08);border:1px solid rgba(255,68,102,.2);color:var(--red);font-size:13px}
+.calc-overlay{position:fixed;top:60px;left:12px;z-index:99999;width:200px;border-radius:12px;overflow:hidden;background:rgba(6,6,15,.94);backdrop-filter:blur(16px);border:1px solid rgba(0,240,255,.15);box-shadow:0 0 20px rgba(0,240,255,.1),0 6px 24px rgba(0,0,0,.5);animation:calcIn .25s ease;font-family:'Courier New',monospace;font-size:12px}
+@keyframes calcIn{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:none}}
+.calc-screen{background:rgba(0,0,0,.5);margin:6px 8px 0;padding:6px 10px;border:1px solid rgba(0,240,255,.06);border-radius:4px;position:relative;overflow:hidden}
+.calc-screen::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,240,255,.01) 2px,rgba(0,240,255,.01) 4px);pointer-events:none}
+.calc-history{font-size:9px;color:#444;text-align:right;min-height:14px}
+.calc-display{font-size:16px;font-weight:700;color:#00f0ff;text-shadow:0 0 8px rgba(0,240,255,.4);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px 8px 8px}
+.calc-btn{display:flex;align-items:center;justify-content:center;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.04);color:#8888aa;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;font-weight:600;transition:all .15s;user-select:none}
+.calc-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}.calc-btn:active{transform:scale(.93)}
+.calc-num{color:#ccccee;font-size:13px;font-weight:700;background:rgba(255,255,255,.06)}
+.calc-fn{color:#c084fc;font-size:10px;background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.1)}.calc-fn:hover{background:rgba(192,132,252,.15)}
+.calc-op{color:#00f0ff;font-size:14px;font-weight:700;background:rgba(0,240,255,.08);border-color:rgba(0,240,255,.1);text-shadow:0 0 5px rgba(0,240,255,.3)}.calc-op:hover{background:rgba(0,240,255,.15)}
+.calc-clear{color:#ff00e5;font-weight:700;background:rgba(255,0,229,.08);border-color:rgba(255,0,229,.1)}.calc-clear:hover{background:rgba(255,0,229,.15)}
+.calc-eq{color:#06060f;font-weight:800;font-size:14px;background:linear-gradient(135deg,#00f0ff,#00cc99);border:none;box-shadow:0 0 8px rgba(0,240,255,.2)}
+.calc-const{color:#ffd700;font-weight:700;background:rgba(255,215,0,.06);border-color:rgba(255,215,0,.1)}
+.calc-mode{color:#ffd700;font-size:10px;font-weight:700;border:1px dashed rgba(255,215,0,.2)}.calc-mode:hover{background:rgba(255,215,0,.1)}
+.footer{text-align:center;padding:40px 16px 20px;font-size:11px;color:var(--text-dim);border-top:1px solid var(--glass-border);margin-top:40px}
+@media(max-width:640px){.tab-btn .full{display:none}.hero h2{font-size:22px}.calc-overlay{width:180px;left:8px}.info-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body data-theme="dark">
+<div id="particles"></div>
+<header><div class="header-inner">
+  <div class="logo-area">
+    <button class="logo-btn" id="logoBtn" title="Toggle Calculator"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(0 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></button>
+    <div><div class="logo-title">Numerical Methods Calculator</div><div class="logo-sub">Advanced Scientific Computing</div></div>
+  </div>
+  <button class="theme-btn" id="themeBtn"><svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></button>
+</div></header>
+
+<div id="sciCalc" class="calc-overlay" style="display:none">
+  <div class="calc-screen"><div class="calc-history" id="calcHistory"></div><div class="calc-display" id="calcDisplay">0</div></div>
+  <div class="calc-grid" id="calcGrid"></div>
+</div>
+
+<div class="tabs-container">
+  <div class="tabs-list">
+    <button class="tab-btn active-cyan" data-tab="gauss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="full">Gauss Elimination</span></button>
+    <button class="tab-btn" data-tab="lagrange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="full">Lagrange Interpolation</span></button>
+    <button class="tab-btn" data-tab="taylor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-4 6-8 10-8s8 4 10 8c-2 4-6 8-10 8S4 16 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="full">Taylor Method</span></button>
+  </div>
+
+  <div class="tab-content active" id="tab-gauss">
+    <div class="hero">
+      <div class="hero-icon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+      <h2 class="cyan">Gauss Elimination</h2>
+      <p>Solve systems of linear equations using partial pivoting with step-by-step forward elimination and back substitution.</p>
+      <div class="badges"><span class="badge cyan">&#9889; Partial Pivoting</span><span class="badge cyan">&#9889; Condition Analysis</span><span class="badge cyan">&#9889; Residual Check</span></div>
+    </div>
+    <div class="glass-card glow-cyan" style="margin-bottom:16px"><div class="section-title cyan"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg> Theory</div><div class="formula-box cyan"><b>Forward Elimination:</b> a[i][j] = a[i][j] - (a[i][k]/a[k][k]) x a[k][j]</div><div class="formula-box cyan"><b>Back Substitution:</b> x_n = b_n/a_nn, &ensp; x_i = (b_i - Sigma a[i][j]*x[j]) / a[i][i]</div></div>
+    <div class="glass-card glow-cyan" style="margin-bottom:16px">
+      <div class="section-title cyan"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg> Calculator</div>
+      <label>Matrix Size</label>
+      <div class="size-selector" id="gaussSizeSelector" style="margin-bottom:16px"><button class="size-btn" data-size="2">2x2</button><button class="size-btn active" data-size="3">3x3</button><button class="size-btn" data-size="4">4x4</button><button class="size-btn" data-size="5">5x5</button><button class="size-btn" data-size="6">6x6</button></div>
+      <label>Augmented Matrix [ A | b ]</label>
+      <div class="matrix-wrapper" style="margin-bottom:12px"><div class="bracket-l"></div><div class="matrix-grid" id="gaussMatrix"></div><div class="bracket-r"></div></div>
+      <label style="margin-bottom:8px">Examples</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px" id="gaussExamples"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-clear" onclick="gaussClear()">&#128465; Clear</button><button class="btn btn-cyan" id="gaussCalcBtn" onclick="gaussCalculate()">&#9654; Calculate</button></div>
+      <div id="gaussError" class="error-box" style="display:none"></div>
+    </div>
+    <div id="gaussResults"></div>
+  </div>
+
+  <div class="tab-content" id="tab-lagrange">
+    <div class="hero">
+      <div class="hero-icon magenta"><svg viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <h2 class="magenta">Lagrange Interpolation</h2>
+      <p>Construct a polynomial through given data points. Visualize the interpolation curve and evaluate at any x value.</p>
+      <div class="badges"><span class="badge magenta">&#9889; Curve Visualization</span><span class="badge magenta">&#9889; Derivative Analysis</span><span class="badge magenta">&#9889; Runge Detection</span></div>
+    </div>
+    <div class="glass-card glow-magenta" style="margin-bottom:16px"><div class="section-title magenta"><svg viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg> Theory</div><div class="formula-box magenta"><b>Lagrange Formula:</b><br>P(x) = Sum y_i * L_i(x)<br>L_i(x) = Prod (x - x_j) / (x_i - x_j) for j != i</div></div>
+    <div class="glass-card glow-magenta" style="margin-bottom:16px">
+      <div class="section-title magenta"><svg viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg> Calculator</div>
+      <label>Number of Points</label>
+      <div class="size-selector" id="lagrangeSizeSelector" style="margin-bottom:16px"><button class="size-btn" data-size="2">2 pts</button><button class="size-btn active" data-size="3">3 pts</button><button class="size-btn" data-size="4">4 pts</button><button class="size-btn" data-size="5">5 pts</button><button class="size-btn" data-size="6">6 pts</button></div>
+      <label>Data Points</label><div id="lagrangePoints" style="margin-bottom:12px"></div>
+      <label style="margin-top:8px">Evaluate at x</label><input type="number" step="any" id="lagrangeX" placeholder="Enter x value" style="max-width:200px;margin-bottom:12px">
+      <label style="margin-bottom:8px">Examples</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px" id="lagrangeExamples"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-clear" onclick="lagrangeClear()">&#128465; Clear</button><button class="btn btn-magenta" id="lagrangeCalcBtn" onclick="lagrangeCalculate()">&#9654; Calculate</button></div>
+      <div id="lagrangeError" class="error-box" style="display:none"></div>
+    </div>
+    <div id="lagrangeResults"></div>
+  </div>
+
+  <div class="tab-content" id="tab-taylor">
+    <div class="hero">
+      <div class="hero-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M2 12c2-4 6-8 10-8s8 4 10 8c-2 4-6 8-10 8S4 16 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <h2 class="green">Taylor Method</h2>
+      <p>Solve ODEs using 4th-order Taylor series expansion with step-by-step derivative computation.</p>
+      <div class="badges"><span class="badge green">&#9889; 4th Order</span><span class="badge green">&#9889; Euler Comparison</span><span class="badge green">&#9889; Error Tracking</span></div>
+    </div>
+    <div class="glass-card glow-green" style="margin-bottom:16px"><div class="section-title green"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg> Theory</div><div class="formula-box green"><b>Taylor Expansion:</b><br>y(x+h) = y + h*y' + (h^2/2!)*y'' + (h^3/3!)*y''' + (h^4/4!)*y''''</div></div>
+    <div class="glass-card glow-green" style="margin-bottom:16px">
+      <div class="section-title green"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg> Calculator</div>
+      <label>f(x, y)</label><input type="text" id="taylorF" placeholder="e.g. x+y, x*y, sin(x)+y" style="margin-bottom:12px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px">
+        <div><label>x0</label><input type="number" step="any" id="taylorX0" placeholder="0"></div>
+        <div><label>y0</label><input type="number" step="any" id="taylorY0" placeholder="1"></div>
+        <div><label>h (step)</label><input type="number" step="any" id="taylorH" placeholder="0.1"></div>
+        <div><label>Target x</label><input type="number" step="any" id="taylorTarget" placeholder="0.5"></div>
+      </div>
+      <label style="margin-bottom:8px">Example ODEs</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px" id="taylorExamples"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-clear" onclick="taylorClear()">&#128465; Clear</button><button class="btn btn-green" id="taylorCalcBtn" onclick="taylorCalculate()">&#9654; Calculate</button></div>
+      <div id="taylorError" class="error-box" style="display:none"></div>
+    </div>
+    <div id="taylorResults"></div>
+  </div>
+</div>
+<div class="footer">Numerical Methods Calculator &mdash; Python + HTML</div>
+<script src="/static/app.js"></script>

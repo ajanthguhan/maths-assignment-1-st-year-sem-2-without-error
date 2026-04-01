@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taylor Method ODE — Numerical Methods Calculator</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="page-taylor">
+
+  <!-- Animated Background -->
+  <div class="bg-animated">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-orb bg-orb-4"></div>
+    <div class="bg-orb bg-orb-5"></div>
+    <div class="bg-orb bg-orb-6"></div>
+    <div class="bg-orb bg-orb-7"></div>
+    <div class="bg-orb bg-orb-8"></div>
+  </div>
+
+  <!-- Particles -->
+  <div class="particles-container" id="particles"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">
+        <i class="fas fa-calculator"></i>
+        <span>Numerical Methods</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <ul class="navbar-links" id="navLinks">
+        <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="/gauss"><i class="fas fa-th"></i> Gauss</a></li>
+        <li><a href="/lagrange"><i class="fas fa-chart-line"></i> Lagrange</a></li>
+        <li><a href="/taylor" class="active"><i class="fas fa-wave-square"></i> Taylor</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content page-wrapper">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-icon">
+        <i class="fas fa-wave-square"></i>
+      </div>
+      <h1 data-text="Taylor Method (ODE)">Taylor Method (ODE)</h1>
+      <p>Solve ordinary differential equations y' = f(x, y) using the Taylor Series expansion. Compute up to 4th-order derivatives for high accuracy.</p>
+    </section>
+
+    <div class="container">
+
+      <!-- Theory Section -->
+      <section class="section">
+        <h2 class="section-title"><i class="fas fa-book"></i> Formula & Theory</h2>
+
+        <div class="formula-card">
+          <h3><i class="fas fa-square-root-variable"></i> Core Formulas</h3>
+
+          <div class="formula-box">
+            <span class="formula-label">Taylor Series Expansion</span>
+            y(x + h) = y(x) + h&middot;y' + (h&sup2;/2!)&middot;y'' + (h&sup3;/3!)&middot;y''' + (h&#8308;/4!)&middot;y''''
+          </div>
+
+          <div class="formula-box">
+            <span class="formula-label">Derivative Computations</span>
+            y' = f(x, y)<br>
+            y'' = f<sub>x</sub> + f<sub>y</sub> &middot; f &nbsp;&nbsp;(chain rule)<br>
+            y''' = f<sub>xx</sub> + 2&middot;f<sub>xy</sub>&middot;f + f<sub>yy</sub>&middot;f&sup2; + f<sub>y</sub>&middot;(f<sub>x</sub> + f<sub>y</sub>&middot;f)
+          </div>
+
+          <h3 style="margin-top: 24px;"><i class="fas fa-list-ol"></i> Step-by-Step Working</h3>
+          <ol class="theory-steps">
+            <li><strong>Set initial conditions:</strong> Starting from (x<sub>0</sub>, y<sub>0</sub>) with step size h and target x.</li>
+            <li><strong>Compute derivatives:</strong> At each point, evaluate y' = f(x, y), then compute y'', y''', y'''' using partial derivatives and the chain rule.</li>
+            <li><strong>Apply Taylor expansion:</strong> Use the series to advance y to the next x value: y<sub>new</sub> = y + h&middot;y' + (h&sup2;/2)&middot;y'' + (h&sup3;/6)&middot;y''' + (h&#8308;/24)&middot;y''''.</li>
+            <li><strong>Repeat:</strong> Continue stepping until reaching the target x value. If the target is not an exact multiple of h, a final adjusted step is used.</li>
+          </ol>
+
+          <div class="example-box">
+            <div class="example-label"><i class="fas fa-lightbulb"></i> Quick Example</div>
+            Solve: y' = x + y, &nbsp; y(0) = 1, &nbsp; h = 0.1, &nbsp; target x = 0.5<br><br>
+            Exact solution: y = 2e<sup>x</sup> &minus; x &minus; 1<br>
+            At x = 0.5: y = 2e<sup>0.5</sup> &minus; 0.5 &minus; 1 &approx; 2&times;1.6487 &minus; 1.5 &approx; <span class="example-answer">1.797</span><br><br>
+            Supported functions: sin, cos, tan, exp, log, sqrt, abs, pi, e
+          </div>
+        </div>
+      </section>
+
+      <!-- Calculator Section -->
+      <section class="calc-section">
+        <div class="calc-card">
+          <h2 class="section-title"><i class="fas fa-keyboard"></i> Calculator</h2>
+
+          <!-- Function Input -->
+          <div class="input-group">
+            <label for="funcExpr">Function f(x, y) — enter y' = ...</label>
+            <input type="text" id="funcExpr" placeholder="e.g. x+y  or  sin(x)*y  or  x^2+y">
+          </div>
+
+          <!-- Initial Conditions -->
+          <div class="input-row">
+            <div class="input-group">
+              <label for="x0">Initial x₀</label>
+              <input type="number" id="x0" placeholder="e.g. 0" step="any">
+            </div>
+            <div class="input-group">
+              <label for="y0">Initial y₀</label>
+              <input type="number" id="y0" placeholder="e.g. 1" step="any">
+            </div>
+            <div class="input-group">
+              <label for="stepH">Step size h</label>
+              <input type="number" id="stepH" placeholder="e.g. 0.1" step="any">
+            </div>
+            <div class="input-group">
+              <label for="xTarget">Target x</label>
+              <input type="number" id="xTarget" placeholder="e.g. 0.5" step="any">
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="btn-group">
+            <button class="btn btn-example" id="loadExample">
+              <i class="fas fa-flask"></i> Load Example
+            </button>
+            <button class="btn btn-secondary" id="clearFields">
+              <i class="fas fa-eraser"></i> Clear
+            </button>
+            <button class="btn btn-primary" id="calculateBtn">
+              <i class="fas fa-play"></i> Calculate
+            </button>
+          </div>
+
+          <!-- Error Display -->
+          <div class="error-display" id="errorDisplay">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorText"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section class="results-section" id="resultsSection">
+        <div class="result-card">
+          <h3><i class="fas fa-check-circle"></i> Solution</h3>
+          <div id="solutionDisplay"></div>
+        </div>
+
+        <div class="result-card">
+          <h3><i class="fas fa-table"></i> Iteration Table</h3>
+          <div id="iterationTable"></div>
+        </div>
+
+        <div class="result-card">
+          <h3><i class="fas fa-list"></i> Step-by-Step Details</h3>
+          <div class="steps-controls">
+            <button onclick="expandAll()">Expand All</button>
+            <button onclick="collapseAll()">Collapse All</button>
+          </div>
+          <div class="steps-container" id="stepsContainer"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Numerical Methods Calculator &mdash; <a href="/">Home</a></p>
+      <p style="margin-top: 8px; font-size: 0.8rem;">Taylor Series Method for ODEs (4th Order)</p>
+    </footer>
+
+  </div>
+
+  <script src="/static/taylor.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gauss Elimination — Numerical Methods Calculator</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="page-gauss">
+
+  <!-- Animated Background -->
+  <div class="bg-animated">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-orb bg-orb-4"></div>
+    <div class="bg-orb bg-orb-5"></div>
+    <div class="bg-orb bg-orb-6"></div>
+    <div class="bg-orb bg-orb-7"></div>
+    <div class="bg-orb bg-orb-8"></div>
+  </div>
+
+  <!-- Particles -->
+  <div class="particles-container" id="particles"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">
+        <i class="fas fa-calculator"></i>
+        <span>Numerical Methods</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <ul class="navbar-links" id="navLinks">
+        <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="/gauss" class="active"><i class="fas fa-th"></i> Gauss</a></li>
+        <li><a href="/lagrange"><i class="fas fa-chart-line"></i> Lagrange</a></li>
+        <li><a href="/taylor"><i class="fas fa-wave-square"></i> Taylor</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content page-wrapper">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-icon">
+        <i class="fas fa-border-all"></i>
+      </div>
+      <h1 data-text="Gauss Elimination">Gauss Elimination</h1>
+      <p>Solve systems of linear equations Ax = b using Gaussian elimination with partial pivoting. View every step of forward elimination and back substitution.</p>
+    </section>
+
+    <div class="container">
+
+      <!-- Theory Section -->
+      <section class="section">
+        <h2 class="section-title"><i class="fas fa-book"></i> Formula & Theory</h2>
+
+        <div class="formula-card">
+          <h3><i class="fas fa-square-root-variable"></i> Core Formulas</h3>
+
+          <div class="formula-box">
+            <span class="formula-label">Forward Elimination</span>
+            a<sub>ij</sub> = a<sub>ij</sub> &minus; (a<sub>ik</sub> / a<sub>kk</sub>) &times; a<sub>kj</sub> &nbsp;&nbsp; for j = k, k+1, ..., n
+          </div>
+
+          <div class="formula-box">
+            <span class="formula-label">Back Substitution</span>
+            x<sub>n</sub> = b<sub>n</sub> / a<sub>nn</sub><br>
+            x<sub>i</sub> = (b<sub>i</sub> &minus; &Sigma; a<sub>ij</sub>&middot;x<sub>j</sub>) / a<sub>ii</sub> &nbsp;&nbsp; for j = i+1, ..., n
+          </div>
+
+          <div class="formula-box">
+            <span class="formula-label">Partial Pivoting</span>
+            Find max |a<sub>ik</sub>| for i &ge; k, then swap rows for numerical stability.
+          </div>
+
+          <h3 style="margin-top: 24px;"><i class="fas fa-list-ol"></i> Step-by-Step Working</h3>
+          <ol class="theory-steps">
+            <li>Form the augmented matrix [A | b] by combining the coefficient matrix A and constant vector b.</li>
+            <li><strong>Forward Elimination:</strong> For each column k, find the row with the largest absolute value (partial pivoting), swap rows if needed, then eliminate all elements below the pivot.</li>
+            <li>The result is an upper triangular matrix where all elements below the diagonal are zero.</li>
+            <li><strong>Back Substitution:</strong> Starting from the last row, solve for each variable x<sub>i</sub> by substituting already-known values.</li>
+          </ol>
+
+          <div class="example-box">
+            <div class="example-label"><i class="fas fa-lightbulb"></i> Quick Example</div>
+            Solve the system:<br>
+            2x<sub>1</sub> + x<sub>2</sub> &minus; x<sub>3</sub> = 8<br>
+            &minus;3x<sub>1</sub> &minus; x<sub>2</sub> + 2x<sub>3</sub> = &minus;11<br>
+            &minus;2x<sub>1</sub> + x<sub>2</sub> + 2x<sub>3</sub> = &minus;3<br><br>
+            <span class="example-answer">Answer: x₁ = 2, x₂ = 3, x₃ = −1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calculator Section -->
+      <section class="calc-section">
+        <div class="calc-card">
+          <h2 class="section-title"><i class="fas fa-keyboard"></i> Calculator</h2>
+
+          <!-- Size Selector -->
+          <div class="size-selector">
+            <label>Matrix Size:</label>
+            <button class="size-btn" data-size="2">2&times;2</button>
+            <button class="size-btn active" data-size="3">3&times;3</button>
+            <button class="size-btn" data-size="4">4&times;4</button>
+            <button class="size-btn" data-size="5">5&times;5</button>
+            <button class="size-btn" data-size="6">6&times;6</button>
+          </div>
+
+          <!-- Matrix Input -->
+          <div class="matrix-container" id="matrixContainer">
+            <!-- Dynamically generated -->
+          </div>
+
+          <!-- Buttons -->
+          <div class="btn-group">
+            <button class="btn btn-example" id="loadExample">
+              <i class="fas fa-flask"></i> Load Example
+            </button>
+            <button class="btn btn-secondary" id="clearMatrix">
+              <i class="fas fa-eraser"></i> Clear
+            </button>
+            <button class="btn btn-primary" id="calculateBtn">
+              <i class="fas fa-play"></i> Calculate
+            </button>
+          </div>
+
+          <!-- Error Display -->
+          <div class="error-display" id="errorDisplay">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorText"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section class="results-section" id="resultsSection">
+        <div class="result-card">
+          <h3><i class="fas fa-check-circle"></i> Solution</h3>
+          <div id="solutionDisplay"></div>
+        </div>
+
+        <div class="result-card">
+          <h3><i class="fas fa-list"></i> Step-by-Step Details</h3>
+          <div class="steps-controls">
+            <button onclick="expandAll()">Expand All</button>
+            <button onclick="collapseAll()">Collapse All</button>
+          </div>
+          <div class="steps-container" id="stepsContainer"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Numerical Methods Calculator &mdash; <a href="/">Home</a></p>
+      <p style="margin-top: 8px; font-size: 0.8rem;">Gauss Elimination with Partial Pivoting</p>
+    </footer>
+
+  </div>
+
+  <script src="/static/gauss.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lagrange Interpolation — Numerical Methods Calculator</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="page-lagrange">
+
+  <!-- Animated Background -->
+  <div class="bg-animated">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-orb bg-orb-4"></div>
+    <div class="bg-orb bg-orb-5"></div>
+    <div class="bg-orb bg-orb-6"></div>
+    <div class="bg-orb bg-orb-7"></div>
+    <div class="bg-orb bg-orb-8"></div>
+  </div>
+
+  <!-- Particles -->
+  <div class="particles-container" id="particles"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">
+        <i class="fas fa-calculator"></i>
+        <span>Numerical Methods</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <ul class="navbar-links" id="navLinks">
+        <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="/gauss"><i class="fas fa-th"></i> Gauss</a></li>
+        <li><a href="/lagrange" class="active"><i class="fas fa-chart-line"></i> Lagrange</a></li>
+        <li><a href="/taylor"><i class="fas fa-wave-square"></i> Taylor</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content page-wrapper">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <h1 data-text="Lagrange Interpolation">Lagrange Interpolation</h1>
+      <p>Find the unique polynomial passing through given data points. Evaluate the interpolated value at any point and visualize the curve.</p>
+    </section>
+
+    <div class="container">
+
+      <!-- Theory Section -->
+      <section class="section">
+        <h2 class="section-title"><i class="fas fa-book"></i> Formula & Theory</h2>
+
+        <div class="formula-card">
+          <h3><i class="fas fa-square-root-variable"></i> Core Formula</h3>
+
+          <div class="formula-box">
+            <span class="formula-label">Lagrange Interpolation Polynomial</span>
+            P(x) = &Sigma;<sub>i=0</sub><sup>n</sup> y<sub>i</sub> &times; L<sub>i</sub>(x)
+          </div>
+
+          <div class="formula-box">
+            <span class="formula-label">Lagrange Basis Polynomial</span>
+            L<sub>i</sub>(x) = &Pi;<sub>j=0, j&ne;i</sub><sup>n</sup> (x &minus; x<sub>j</sub>) / (x<sub>i</sub> &minus; x<sub>j</sub>)
+          </div>
+
+          <h3 style="margin-top: 24px;"><i class="fas fa-list-ol"></i> Step-by-Step Working</h3>
+          <ol class="theory-steps">
+            <li><strong>Identify data points:</strong> Given n+1 points (x<sub>0</sub>, y<sub>0</sub>), (x<sub>1</sub>, y<sub>1</sub>), ..., (x<sub>n</sub>, y<sub>n</sub>).</li>
+            <li><strong>Compute basis polynomials:</strong> For each point i, compute L<sub>i</sub>(x) — the product of (x &minus; x<sub>j</sub>)/(x<sub>i</sub> &minus; x<sub>j</sub>) for all j &ne; i.</li>
+            <li><strong>Evaluate each contribution:</strong> Multiply y<sub>i</sub> &times; L<sub>i</sub>(x) to get each term's contribution.</li>
+            <li><strong>Sum all contributions:</strong> P(x) = &Sigma; y<sub>i</sub> &times; L<sub>i</sub>(x) gives the final interpolated value.</li>
+          </ol>
+
+          <div class="example-box">
+            <div class="example-label"><i class="fas fa-lightbulb"></i> Quick Example</div>
+            Data points: (1, 1), (2, 4), (3, 9) — these lie on y = x&sup2;<br>
+            Evaluate at x = 2.5:<br>
+            L<sub>0</sub>(2.5) = (2.5&minus;2)(2.5&minus;3) / ((1&minus;2)(1&minus;3)) = (0.5)&times;(&minus;0.5) / ((&minus;1)&times;(&minus;2)) = 0.125<br>
+            L<sub>1</sub>(2.5) = (2.5&minus;1)(2.5&minus;3) / ((2&minus;1)(2&minus;3)) = (1.5)&times;(&minus;0.5) / (1)&times;(&minus;1)) = 0.75<br>
+            L<sub>2</sub>(2.5) = (2.5&minus;1)(2.5&minus;2) / ((3&minus;1)(3&minus;2)) = (1.5)&times;(0.5) / (2)&times;(1)) = 0.375<br>
+            P(2.5) = 1&times;0.125 + 4&times;0.75 + 9&times;0.375 = <span class="example-answer">6.25</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calculator Section -->
+      <section class="calc-section">
+        <div class="calc-card">
+          <h2 class="section-title"><i class="fas fa-keyboard"></i> Calculator</h2>
+
+          <!-- Number of Points Selector -->
+          <div class="size-selector">
+            <label>Number of Points:</label>
+            <button class="size-btn" data-size="2">2 pts</button>
+            <button class="size-btn active" data-size="3">3 pts</button>
+            <button class="size-btn" data-size="4">4 pts</button>
+            <button class="size-btn" data-size="5">5 pts</button>
+            <button class="size-btn" data-size="6">6 pts</button>
+          </div>
+
+          <!-- Points Input -->
+          <div class="points-container" id="pointsContainer">
+            <!-- Dynamically generated -->
+          </div>
+
+          <!-- Evaluation Point -->
+          <div class="input-group" style="max-width: 300px;">
+            <label for="xEval">Evaluate at x =</label>
+            <input type="number" id="xEval" placeholder="e.g. 2.5" step="any">
+          </div>
+
+          <!-- Buttons -->
+          <div class="btn-group">
+            <button class="btn btn-example" id="loadExample">
+              <i class="fas fa-flask"></i> Load Example
+            </button>
+            <button class="btn btn-secondary" id="clearPoints">
+              <i class="fas fa-eraser"></i> Clear
+            </button>
+            <button class="btn btn-primary" id="calculateBtn">
+              <i class="fas fa-play"></i> Calculate
+            </button>
+          </div>
+
+          <!-- Error Display -->
+          <div class="error-display" id="errorDisplay">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorText"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section class="results-section" id="resultsSection">
+        <div class="result-card">
+          <h3><i class="fas fa-check-circle"></i> Result</h3>
+          <div id="solutionDisplay"></div>
+        </div>
+
+        <div class="result-card">
+          <h3><i class="fas fa-bezier-curve"></i> Interpolation Chart</h3>
+          <div class="chart-container">
+            <canvas id="interpolationChart"></canvas>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <h3><i class="fas fa-list"></i> Basis Polynomial Details</h3>
+          <div class="steps-controls">
+            <button onclick="expandAll()">Expand All</button>
+            <button onclick="collapseAll()">Collapse All</button>
+          </div>
+          <div class="steps-container" id="stepsContainer"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Numerical Methods Calculator &mdash; <a href="/">Home</a></p>
+      <p style="margin-top: 8px; font-size: 0.8rem;">Lagrange Interpolation Polynomial</p>
+    </footer>
+
+  </div>
+
+  <script src="/static/lagrange.js"></script>
+</body>
+</html>
